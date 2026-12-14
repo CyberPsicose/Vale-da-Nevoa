@@ -13,6 +13,15 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="icon" href="icone-192.png">
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141a38">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vale da Névoa">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="icon" href="icone-192.png">
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
 /* Layout: coluna única, molduras douradas sobre azul-noite. Visual único e escuro. */
@@ -139,6 +148,12 @@ input{font:inherit;color:var(--texto);background:var(--sombra);border:2px solid 
   #painel.aviso:not(:has(#botoes button)){bottom:auto;top:40px;width:auto;max-width:calc(100vw - 300px);pointer-events:none;font-size:13px}
   #botoes button{padding:5px 12px}
 }
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  body.sem-jogo #barra,body.sem-jogo #alavanca,body.sem-jogo #acoes{display:none}
+  body.sem-jogo #painel{left:auto;right:max(14px,env(safe-area-inset-right,0px));bottom:auto;top:50%;transform:translateY(-50%);width:min(48vw,430px);padding:12px 14px;font-size:15px}
+  body.sem-jogo #botoes{flex-direction:column;align-items:stretch}
+  body.sem-jogo #botoes button{padding:9px 12px}
+}
 @media (orientation:landscape) and (max-height:340px) and (pointer:coarse){
   #painel{bottom:4px;font-size:12px;padding:5px 8px}
   #painel.aviso:not(:has(#botoes button)){top:30px;font-size:11px}
@@ -148,11 +163,6 @@ input{font:inherit;color:var(--texto);background:var(--sombra);border:2px solid 
 .lore{font-style:italic;color:#c9b88a;font-size:14px;margin:3px 0}
 </style>
 
-<style>
-#dicaApp{position:fixed;left:50%;top:calc(34px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:50;max-width:min(92vw,420px);padding:9px 34px 9px 12px;border-radius:8px;background:#222c52;color:#f4f1e4;border:2px solid #f2c14e;font-size:13px;line-height:1.35;box-shadow:0 4px 0 rgba(7,10,20,.7)}
-#dicaApp button{position:absolute;right:4px;top:4px;padding:0 8px;font-size:15px;line-height:22px}
-#dicaApp .inst{margin-top:6px;display:block}
-</style>
 <main>
   <header><h1>Vale da Névoa</h1><span id="audios"><button id="musica" type="button" aria-pressed="true">Música</button><button id="som" type="button" aria-pressed="true">Sons</button></span></header>
   <div id="jogo">
@@ -2065,27 +2075,30 @@ function desenharMundo(){
   faixaArea();
 }
 function desenharTitulo(){
+  const peq=VH<176,k=peq?VH/176:1,tx=peq?(VW*.5-240*k)/2:(VW-240)/2;
+  g.save();g.translate(tx,0);g.scale(k,k);desenharTituloCena();g.restore();g.drawImage(vinheta,0,0,VW,VH);
+}
+function desenharTituloCena(){
   const ceu=g.createLinearGradient(0,0,0,140);ceu.addColorStop(0,'#141a38');ceu.addColorStop(.6,'#35406e');ceu.addColorStop(1,'#8a7aa0');
-  g.fillStyle=ceu;g.fillRect(0,0,VW,VH);
-  for(let n=0;n<70;n++)if((n+Math.floor(tempo/30))%9)quad('#eef1e6',ruido(n,3,1)%VW,ruido(n,5,2)%90,n%7?.5:1,n%7?.5:1);
+  g.fillStyle=ceu;g.fillRect(-400,0,VW+800,500);
+  for(let n=0;n<70;n++)if((n+Math.floor(tempo/30))%9)quad('#eef1e6',ruido(n,3,1)%(VW+400)-200,ruido(n,5,2)%90,n%7?.5:1,n%7?.5:1);
   const disco=(c,x,y,r)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,6.29);g.fill();};
   brilho(196,30,40,'240,236,200',.35);disco('#f4efd0',196,30,15);disco('#dcd6b4',191,26,3);disco('#dcd6b4',201,35,4);disco('#dcd6b4',199,23,2);
-  const serra=(cor,pts)=>{g.fillStyle=cor;g.beginPath();g.moveTo(0,VH);pts.forEach(([x,y])=>g.lineTo(x,y));g.lineTo(VW,VH);g.fill();};
+  const serra=(cor,pts)=>{g.fillStyle=cor;g.beginPath();g.moveTo(-400,500);g.lineTo(-400,pts[0][1]);pts.forEach(([x,y])=>g.lineTo(x,y));g.lineTo(VW+400,pts[pts.length-1][1]);g.lineTo(VW+400,500);g.fill();};
   serra('#4a5282',[[0,100],[34,62],[62,92],[100,54],[140,100],[176,70],[212,98],[240,74]]);
   serra('#333c66',[[0,120],[28,94],[60,114],[96,92],[130,118],[170,100],[205,116],[240,96]]);
   serra('#1f3844',[[0,134],[50,124],[110,136],[170,126],[240,138]]);
   for(let i=0;i<20;i++){const x=i*13-6+ruido(i,2,3)%7,h=16+ruido(i,9,4)%20,y=140+ruido(i,4,4)%6;g.fillStyle=i%2?'#132a30':'#173238';for(let k=0;k<3;k++){g.beginPath();g.moveTo(x+6,y-h+k*h*.22);g.lineTo(x+14-k*0,y-h*.5+k*h*.24);g.lineTo(x-2,y-h*.5+k*h*.24);g.fill();}}
-  quad('#14262a',0,150,VW,26);
+  quad('#14262a',-400,150,VW+800,350);
   for(let i=0;i<90;i++)quad(i%2?'#2c4a40':'#1d3834',ruido(i,1,8)%VW,150+ruido(i,2,8)%24,.5,2);
   brilho(120,48,46,'255,216,110',.35);sprite('sino',96,24+Math.sin(tempo/30)*2,3);
   quad('rgba(0,0,0,.35)',54,162,24,3);carimbo(HEROI.dir[0],50,132,32,32);
   sprite('guardiao',156,122+Math.sin(tempo/24)*2,2.8,false,false,Math.floor(tempo/26));
   for(let n=0;n<7;n++){g.fillStyle='rgba(200,210,235,.1)';g.beginPath();g.ellipse(((tempo*.2+n*52)%340)-50,104+n*11,52,6,0,0,6.29);g.fill();}
-  g.drawImage(vinheta,0,0,VW,VH);
 }
 
 /* ---------- laço principal ---------- */
-let antes=0, acumulado=0;
+let antes=0, acumulado=0, semJogo=false;
 const iconesCv={};
 function cvIcone(id){return iconesCv[id]||(iconesCv[id]=desenhoIcone(id));}
 function painelChefe(c){
@@ -2118,6 +2131,7 @@ function quadro(){
 function laco(agora){
   acumulado+=Math.min(100,agora-antes);antes=agora;
   while(acumulado>=1000/60){acumulado-=1000/60;quadro();}
+  const sem=modo==='titulo'||modo==='criar';if(sem!==semJogo){semJogo=sem;document.body.classList.toggle('sem-jogo',sem);}
   if(modo==='titulo')desenharTitulo();else if(modo!=='criar'&&modo!=='menu')desenharMundo();
   requestAnimationFrame(laco);
 }
@@ -2189,7 +2203,6 @@ function iniciar(dados){
 }
 window.claude?.hot?.ready?window.claude.hot.ready(iniciar):iniciar(window.claude?.hot?.data??{});
 </script>
-
 <script>
 /* ---- versão para celular: app em tela cheia ---- */
 (()=>{
@@ -2220,5 +2233,6 @@ window.claude?.hot?.ready?window.claude.hot.ready(iniciar):iniciar(window.claude
   addEventListener('load',()=>setTimeout(dica,1500));
 })();
 </script>
+
 </body>
 </html>
