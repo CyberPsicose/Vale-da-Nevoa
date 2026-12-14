@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vale da Névoa</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141a38">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vale da Névoa">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="icon" href="icone-192.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
@@ -140,6 +148,11 @@ input{font:inherit;color:var(--texto);background:var(--sombra);border:2px solid 
 .lore{font-style:italic;color:#c9b88a;font-size:14px;margin:3px 0}
 </style>
 
+<style>
+#dicaApp{position:fixed;left:50%;top:calc(34px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:50;max-width:min(92vw,420px);padding:9px 34px 9px 12px;border-radius:8px;background:#222c52;color:#f4f1e4;border:2px solid #f2c14e;font-size:13px;line-height:1.35;box-shadow:0 4px 0 rgba(7,10,20,.7)}
+#dicaApp button{position:absolute;right:4px;top:4px;padding:0 8px;font-size:15px;line-height:22px}
+#dicaApp .inst{margin-top:6px;display:block}
+</style>
 <main>
   <header><h1>Vale da Névoa</h1><span id="audios"><button id="musica" type="button" aria-pressed="true">Música</button><button id="som" type="button" aria-pressed="true">Sons</button></span></header>
   <div id="jogo">
@@ -2177,5 +2190,35 @@ function iniciar(dados){
 window.claude?.hot?.ready?window.claude.hot.ready(iniciar):iniciar(window.claude?.hot?.data??{});
 </script>
 
+<script>
+/* ---- versão para celular: app em tela cheia ---- */
+(()=>{
+  const app=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone;
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const toque=matchMedia('(pointer:coarse)').matches;
+  let evInstalar=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();evInstalar=e;dica();});
+  let feita=false;
+  function tentarTelaCheia(){
+    if(feita||app||!toque)return;feita=true;
+    try{const r=document.documentElement.requestFullscreen?.();
+      r&&r.then(()=>{try{screen.orientation?.lock?.('landscape').catch(()=>{});}catch(e){}}).catch(()=>{});}catch(e){}
+  }
+  addEventListener('pointerdown',tentarTelaCheia,{once:true});
+  function dica(){
+    if(app||!toque||document.getElementById('dicaApp'))return;
+    try{if(localStorage.getItem('vale-dica')==='1')return;}catch(e){}
+    const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    const d=document.createElement('div');d.id='dicaApp';
+    d.innerHTML=(ios?'Para jogar em tela cheia: toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.':'Para jogar em tela cheia como app, instale o jogo.')+(evInstalar?'<button type="button" class="inst ouro" id="instalar">Instalar</button>':'')+'<button type="button" id="fechaDica" aria-label="Fechar">×</button>';
+    document.body.append(d);
+    const fecha=()=>{d.remove();try{localStorage.setItem('vale-dica','1');}catch(e){}};
+    d.querySelector('#fechaDica').onclick=fecha;
+    const b=d.querySelector('#instalar');if(b)b.onclick=()=>{evInstalar.prompt();fecha();};
+    setTimeout(()=>d.isConnected&&d.remove(),14000);
+  }
+  addEventListener('load',()=>setTimeout(dica,1500));
+})();
+</script>
 </body>
 </html>
