@@ -169,7 +169,7 @@ input{font:inherit;color:var(--texto);background:var(--sombra);border:2px solid 
 #dicaApp .inst{position:static;margin-top:6px;display:block;font-size:13px;line-height:1.4;padding:5px 12px}
 </style>
 <main>
-  <header><h1>Vale da Névoa</h1><span id="audios"><button id="musica" type="button" aria-pressed="true">Música</button><button id="som" type="button" aria-pressed="true">Sons</button><button id="voz" type="button" aria-pressed="true">Vozes</button></span></header>
+  <header><h1>Vale da Névoa</h1><span id="audios"><button id="musica" type="button" aria-pressed="true">Música</button><button id="som" type="button" aria-pressed="true">Sons</button></span></header>
   <div id="jogo">
   <div id="hud" class="moldura"></div>
   <canvas id="tela" width="480" height="352" aria-label="Tela do jogo"></canvas>
@@ -661,7 +661,7 @@ function grito(m,tipo='ataque'){
   o.connect(f);f.connect(v);v.connect(barramento);o.start(t);o.stop(t+.26);
 }
 /* fala dos personagens: voz sintetizada do aparelho, com fala em "blips" de reserva */
-let vozLigada=true;try{if(localStorage.getItem('vale-voz')==='0')vozLigada=false;}catch(e){}
+const vozLigada=false; /* vozes removidas: só efeitos sonoros */
 let vozesPT=[];
 function carregarVozes(){try{vozesPT=(speechSynthesis.getVoices()||[]).filter(v=>/^pt/i.test(v.lang));}catch(e){}}
 try{carregarVozes();speechSynthesis.onvoiceschanged=carregarVozes;}catch(e){}
@@ -697,8 +697,6 @@ function blips(texto,pf){
 }
 
 $('som').onclick=e=>{somLigado=!somLigado;e.target.setAttribute('aria-pressed',somLigado);if(!somLigado)pararVoz();e.target.blur();};
-$('voz').onclick=e=>{vozLigada=!vozLigada;e.target.setAttribute('aria-pressed',vozLigada);if(!vozLigada)pararVoz();try{localStorage.setItem('vale-voz',vozLigada?'1':'0');}catch(x){}e.target.blur();};
-$('voz').setAttribute('aria-pressed',vozLigada);
 
 /* ---------- música original, tocada por um sequenciador ---------- */
 let musicaLigada=true, trilha=null, passoM=0, proximo=0, canal=null, chiado=null, combateAte=0;
@@ -2310,3 +2308,36 @@ function iniciar(dados){
 }
 window.claude?.hot?.ready?window.claude.hot.ready(iniciar):iniciar(window.claude?.hot?.data??{});
 </script>
+
+<script>
+/* ---- versão para celular: app em tela cheia ---- */
+(()=>{
+  const app=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone;
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const toque=matchMedia('(pointer:coarse)').matches;
+  let evInstalar=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();evInstalar=e;dica();});
+  let feita=false;
+  function tentarTelaCheia(){
+    if(feita||app||!toque)return;feita=true;
+    try{const r=document.documentElement.requestFullscreen?.();
+      r&&r.then(()=>{try{screen.orientation?.lock?.('landscape').catch(()=>{});}catch(e){}}).catch(()=>{});}catch(e){}
+  }
+  addEventListener('pointerdown',tentarTelaCheia,{once:true});
+  function dica(){
+    if(app||!toque||document.getElementById('dicaApp'))return;
+    try{if(localStorage.getItem('vale-dica')==='1')return;}catch(e){}
+    const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    const d=document.createElement('div');d.id='dicaApp';
+    d.innerHTML=(ios?'Para jogar em tela cheia: toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.':'Para jogar em tela cheia como app, instale o jogo.')+(evInstalar?'<button type="button" class="inst ouro" id="instalar">Instalar</button>':'')+'<button type="button" id="fechaDica" aria-label="Fechar">×</button>';
+    document.body.append(d);
+    const fecha=()=>{d.remove();try{localStorage.setItem('vale-dica','1');}catch(e){}};
+    d.querySelector('#fechaDica').onclick=fecha;
+    const b=d.querySelector('#instalar');if(b)b.onclick=()=>{evInstalar.prompt();fecha();};
+    setTimeout(()=>d.isConnected&&d.remove(),14000);
+  }
+  addEventListener('load',()=>setTimeout(dica,1500));
+})();
+</script>
+</body>
+</html>
