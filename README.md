@@ -1,5 +1,5 @@
-# Vale da Névoa
+# BREU
 
-RPG de ação em pixel art, num único arquivo HTML. Equipe de até 5 heróis, classes, armas com efeitos, chefes com ataques únicos que renascem a cada 5 minutos, música e modo celular deitado.
+Jogo de terror narrativo em pixel art. Jogue em https://cyberpsicose.github.io/Vale-da-Nevoa/ (de fone, no escuro, de preferência com o celular deitado).
 
-Abra `index.html` no navegador, ou ative o GitHub Pages (Settings > Pages > branch main) para jogar online.
+O RPG anterior, Vale da Névoa, continua em `rpg-antigo/`.
