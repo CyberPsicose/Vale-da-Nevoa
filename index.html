@@ -1966,7 +1966,7 @@ function barra(x,y,w,v,max,cor){quad('#1b1720',x-1,y-1,w+2,5);quad('#444b63',x,y
 const ANG={dir:0,baixo:Math.PI/2,esq:Math.PI,cima:-Math.PI/2};
 function desenharArma(a,x,y){
   const m=membro(a),id=m.equip.arma,it=ITENS[id],tipo=it.tipo,a0=ANG[a.dir];
-  g.save();g.translate(x+8,y+10);
+  g.save();g.translate(x+8,y+10);{const k={lanca:.66,machado:.7,maca:.74,foice:.66,garras:.82,adaga:.9,arco:.82,besta:.85,cajado:.82,cetro:.85,varinha:.9,grimorio:.9}[tipo]||(id==='espada1'?.85:.74);g.scale(k,k);}
   if(tipo==='arco'){
     if(a.tiro||a.dir!=='cima'){
       g.rotate(a0);
