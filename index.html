@@ -1448,7 +1448,7 @@ function pensar(e){
 /* ---------- ícones em pixel art para itens e botões ---------- */
 const iconesFeitos={};
 const COR_ITEM={couro:'#a9744a',ferro:'#b8c0d4',cristal:'#6ad8f0',escaravelho:'#f2b83a',manto:'#8ab4ff',pocao:'#e8505a',pocaog:'#e8505a',elixir:'#a86ae8',gelatina:'#6cd07a',asa:'#9a78c8',presa:'#f0ead8',pele:'#7a9a42',seda:'#e8ecf4',osso:'#e4dfcc',ferrao:'#e08a3c',faixa:'#d8ccaa',gelo:'#a8e8ff'};
-function desenhoIcone(id){
+function desenhoIcone0(id){
   const it=ITENS[id],raro=it&&['arma','armadura','acessorio'].includes(it.cat)?RARIDADES.findIndex(q=>q===raridade(id)):-1;
   return (it&&['arma','armadura','acessorio'].includes(it.cat)?(w,h,f)=>arteItem(w,h,f,raro):arte)(32,32,({r,e,p})=>{
     const cor=it?.cor||COR_ITEM[id]||'#ffcb52',madeira='#8a5a34',ouro='#ffcb52';
@@ -1498,8 +1498,42 @@ function desenhoIcone(id){
     if(it?.efeito){e('#0b0710',26,26,5.5,5.5);e(COR_EF[it.efeito],26,26,4.2,4.2);r('#ffffff',24,24,2,2);}
   });
 }
+
+/* arma em alta resolução: 64px, volume com luz de cima à esquerda, brilho metálico, sombra e aura da raridade */
+function realce(c,raro){
+  const W=64,o=tela(W,W),x=o.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(c,0,0,W,W);
+  const im=x.getImageData(0,0,W,W),d=im.data,src=new Uint8ClampedArray(d);
+  const sol=(i,j)=>i>=0&&j>=0&&i<W&&j<W&&src[(j*W+i)*4+3]>200;
+  const escuro=(k)=>src[k]<40&&src[k+1]<40&&src[k+2]<50;
+  for(let j=0;j<W;j++)for(let i=0;i<W;i++){
+    if(!sol(i,j))continue;const k=(j*W+i)*4;if(escuro(k))continue;
+    let f=0;
+    const t=(i+j)/(2*W);f+=(.5-t)*.30;
+    for(let n=1;n<=3;n++){
+      const w=(4-n)/3;
+      if(!sol(i-n,j)||!sol(i,j-n))f+=.22*w;
+      if(!sol(i+n,j)||!sol(i,j+n))f-=.20*w;
+    }
+    if(!sol(i-1,j-1)||!sol(i-2,j-2))f+=.08;
+    const lum=(src[k]+src[k+1]+src[k+2])/3;
+    if(lum>235)f*=.3;
+    for(let q=0;q<3;q++){const v=src[k+q];d[k+q]=f>=0?v+(255-v)*Math.min(.6,f):v*(1+Math.max(-.55,f));}
+  }
+  x.putImageData(im,0,0);
+  const fin=tela(W,W),y=fin.getContext('2d');
+  y.shadowColor='rgba(0,0,0,.55)';y.shadowBlur=0;y.shadowOffsetX=2;y.shadowOffsetY=3;y.drawImage(o,0,0);
+  y.shadowColor='transparent';
+  if(raro>=1){y.save();y.globalCompositeOperation='destination-over';y.shadowColor=RARIDADES[raro][1];y.shadowBlur=raro>=3?9:6;y.drawImage(o,0,0);y.restore();}
+  y.globalCompositeOperation='source-over';y.drawImage(o,0,0);
+  return fin;
+}
+function desenhoIcone(id){
+  const c=desenhoIcone0(id),it=ITENS[id];
+  if(it&&it.cat==='arma')return realce(c,Math.max(0,RARIDADES.findIndex(q=>q===raridade(id))));
+  return c;
+}
 function urlIcone(id){return iconesFeitos[id]||(iconesFeitos[id]=desenhoIcone(id).toDataURL());}
-function icone(id,classe='ico'){const i=document.createElement('img');i.src=urlIcone(id);i.alt='';i.className=classe;return i;}
+function icone(id,classe='ico'){const i=document.createElement('img');i.src=urlIcone(id);if(ITENS[id]&&ITENS[id].cat==='arma')i.style.imageRendering='auto';i.alt='';i.className=classe;return i;}
 const RARIDADES=[['Comum','#9aa6c8'],['Incomum','#74e08a'],['Raro','#58b4ff'],['Épico','#c98aff'],['Lendário','#ffcb52']];
 function raridade(id){const it=ITENS[id];if(it.cat==='material')return RARIDADES[it.preco>12?1:0];const p=it.preco;return RARIDADES[p<20?0:p<70?1:p<160?2:p<300?3:4];}
 
