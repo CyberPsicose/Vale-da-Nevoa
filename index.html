@@ -1664,7 +1664,11 @@ function atualizar(){
   const s=MAPAS[E.mapa].saidas[i+','+j];
   if(s){
     const motivo=bloqueio(s[0]);
-    if(motivo){const [dx,dy]=DIRS[H.dir];H.x-=dx*12;H.y-=dy*12;return falar([motivo]);}
+    if(motivo){
+      const mm=MAPAS[E.mapa].m,ni=i<=0?1:i>=mm[0].length-1?mm[0].length-2:i,nj=j<=0?1:j>=mm.length-1?mm.length-2:j;
+      for(const a of grupo){a.x=(ni)*T+(a===H?0:0);a.y=nj*T;}
+      H.x=ni*T;H.y=nj*T-4;E.x=ni;E.y=nj;
+      return falar([motivo]);}
     entrar(...s);return explorar();
   }
   const c=chefe();
