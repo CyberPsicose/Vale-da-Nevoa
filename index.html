@@ -316,6 +316,17 @@ function pintaMercador(){
     r('#2f7a40',6,5,20,3);e('#3c9a52',16,4,7,4);r('#6cc36a',12,2,6,1);r('#c4473f',22,1,2,5);r('#f2c14e',9,4,14,1);
   });
 }
+function pintaEncantador(){
+  return arte(32,32,({r,e,p})=>{
+    r('#3a2a5a',10,24,5,7);r('#3a2a5a',17,24,5,7);
+    p('#5a3a9a',[[9,14],[23,14],[25,28],[7,28]]);r('#46307a',9,14,3,14);r('#8a6ad8',13,14,2,14);r('#f2c14e',10,22,12,1);
+    r('#46307a',6,15,4,8);r('#46307a',22,15,4,8);r('#e5a87e',6,23,4,3);r('#e5a87e',22,23,4,3);
+    e('#e5a87e',16,10,6,5.5);e('#e8e8f4',16,14.5,5,3.5);r('#cfd0e0',14,13,4,1);
+    r(K,13,9,2,2);r(K,18,9,2,2);r('#ffffff',13,9,1,1);r('#ffffff',18,9,1,1);
+    p('#5a3a9a',[[7,8],[25,8],[18,-1],[14,-1]]);r('#46307a',7,7,18,2);r('#f2c14e',8,7,16,1);r('#8ad8ff',15,3,2,2);
+    r('#8a6238',27,6,2,22);e('#8ad8ff',28,5,3,3);e('#e6fbff',27,4,1,1);
+  });
+}
 function pintaGosma(q){
   return arte(32,32,({r,e})=>{
     const w=q?15:13,h=q?9:11,cy=29-h;
@@ -389,7 +400,7 @@ function pintaBau(aberto){
   });
 }
 const ARTE={
-  ancia:[pintaAncia()],mercador:[pintaMercador()],gosma:[pintaGosma(0),pintaGosma(1)],morcego:[pintaMorcego(0),pintaMorcego(1)],
+  ancia:[pintaAncia()],mercador:[pintaMercador()],encantador:[pintaEncantador()],gosma:[pintaGosma(0),pintaGosma(1)],morcego:[pintaMorcego(0),pintaMorcego(1)],
   lobo:[pintaLobo(0),pintaLobo(1)],guardiao:[pintaGuardiao(0),pintaGuardiao(1)],sino:[pintaSino()],bau:[pintaBau(false),pintaBau(true)]
 };
 function pintaSapo(q){
@@ -601,7 +612,7 @@ const MAPAS={
 };
 const SOLIDO=new Set(['#','~','R','H','D','F','W','P','B','C','Y','O','L','l','M','X','A']);
 function objetos(){
-  if(E.mapa==='vila')return [{x:1,y:12,s:'bau',id:'bauVila',aberto:E.baus.bauVila},{x:6,y:6,s:'ancia',id:'ancia'},{x:12,y:8,s:'mercador',id:'mercador'},...(E.venceu?[{x:9,y:9,s:'sino',id:'sinoVila'}]:[])];
+  if(E.mapa==='vila')return [{x:1,y:12,s:'bau',id:'bauVila',aberto:E.baus.bauVila},{x:6,y:6,s:'ancia',id:'ancia'},{x:12,y:8,s:'mercador',id:'mercador'},{x:15,y:8,s:'encantador',id:'encantador'},...(E.venceu?[{x:9,y:9,s:'sino',id:'sinoVila'}]:[])];
   const bau=(x,y,id)=>({x,y,s:'bau',id,aberto:E.baus[id]});
   if(E.mapa==='floresta')return [bau(3,13,'bauEspada')];
   if(E.mapa==='pantano')return [bau(17,2,'bauPantano')];
@@ -998,12 +1009,13 @@ const RET=(()=>{
 })();
 
 Object.assign(RET.CORES_,CORES);Object.assign(RET.CABELOS_,CABELOS);
-const QUEM_RET={'Dalva':'dalva','O Engolidor':'engolidor','O Espelho':'espelho','O Vigia':'vigia','O Remorso':'remorso','A Silenciosa':'silenciosa'};
+const QUEM_RET={'Ilo':'__ilo','Dalva':'dalva','O Engolidor':'engolidor','O Espelho':'espelho','O Vigia':'vigia','O Remorso':'remorso','A Silenciosa':'silenciosa'};
 function mostrarRetrato(quem){
   const p=$('painel'),r=$('ret');
   if(quem===false){p.classList.remove('ret-on');return;}
   let chave,o,nome=quem;
-  if(quem&&QUEM_RET[quem]){chave=QUEM_RET[quem];}
+  if(quem==='Ilo'){chave='heroi';o={cor:'roxo',cabelo:'branco',classe:'mago',nome:'Ilo'};}
+  else if(quem&&QUEM_RET[quem]){chave=QUEM_RET[quem];}
   else{const m=E.equipe[E.lider];if(!m){p.classList.remove('ret-on');return;}chave='heroi';o={cor:m.cor,cabelo:m.cabelo,classe:m.classe,nome:m.nome};nome=quem||m.nome;}
   let img=r.querySelector('img');if(!img){img=document.createElement('img');img.alt='';r.append(img);}
   img.src=RET.gerar(chave,o);
@@ -1611,6 +1623,12 @@ function usar(id){
     return falar([E.badalo&&E.corda?'Vocês têm as duas lembranças? Então já sabem como esta história termina. Vão logo.':E.badalo?'A Primeira Palavra. De quem era? Não diga. Se disser, eu esqueço de novo. Falta o Fio, na Caverna dos Reflexos.':E.corda?'O Fio da Memória. Está quente? Estava na mão de alguém. Falta a Primeira Palavra, no pântano.':'O pântano fica ao sul da mata e a caverna, a leste. Não demorem. Tem dias em que eu esqueço que vocês saíram.','A fonte da praça cura a equipe inteira. A água tem gosto de nome.'],'Dalva');
   }
   if(id==='mercador')return abrirMenu('loja');
+  if(id==='encantador'){
+    const abrir=()=>{modo='andar';avancar=null;encArma=null;abrirMenu('encantar');};
+    if(E.vistoIlo)return abrir();
+    E.vistoIlo=true;
+    return falar(['Sou Ilo. Eu falo com o aço até ele responder.','Traga-me uma arma e materiais dos monstros: fogo, água, gelo, raio, veneno, sangue ou terra.','Cada arma tem um elemento que combina com ela. Nesse, o encanto rende bem mais.'],'Ilo',abrir);
+  }
   if(id==='bauEspada'){E.espada=true;return abrirBau(id,['espada3','arco2','adaga2','varinha1'],0,'Na mochila: Espada Esquecida e Arco longo. Abra a Mochila para equipar.');}
   if(id==='bauPocao')return abrirBau(id,['pocaog','pocaog','pena'],25);
   if(id==='bauPantano')return abrirBau(id,['cetro2','cajado2','grimorio1','garras1','pocao','pocao'],30);
@@ -1948,10 +1966,10 @@ function seletorHeroi(){
 }
 function desenharMenu(){
   const raiz=$('menu'),rolagem=window.scrollY,foco=document.activeElement?.dataset?.k;raiz.textContent='';
-  const loja=aba==='loja'||aba==='vender';
+  const loja=aba==='loja'||aba==='vender',ench=aba==='encantar';
   const abaBt=(a,nome,ic)=>{const b=botao('',()=>irPara(a),false,aba===a);b.append(icone(ic),nome);return b;};
-  const sair=botao(loja?'Sair':'Voltar',fecharMenu,false,undefined,'perigo');
-  raiz.append(caixa('abas',...(loja?[abaBt('loja','Comprar','mochila'),abaBt('vender','Vender','moeda')]:[abaBt('mochila','Mochila','mochila'),abaBt('equipe','Equipe','equipe')]),sair));
+  const sair=botao(loja||ench?'Sair':'Voltar',fecharMenu,false,undefined,'perigo');
+  raiz.append(caixa('abas',...(ench?[abaBt('encantar','Encantar','espada1')]:loja?[abaBt('loja','Comprar','mochila'),abaBt('vender','Vender','moeda')]:[abaBt('mochila','Mochila','mochila'),abaBt('equipe','Equipe','equipe')]),sair));
   raiz.append(caixa('topo moldura',chip(String(E.ouro),'moeda'),el('span',`Nv ${E.nv}`),barraDom(E.xp,E.nv*26,'xp'),el('span',`${E.xp}/${E.nv*26}`,'fraco')));
   if(recado)raiz.append(el('p',recado,'recado'));
   const diz=t=>{recado=t;hudAntes='';hud();desenharMenu();};
@@ -1970,7 +1988,7 @@ function desenharMenu(){
     const ordem=['uso','arma','armadura','acessorio','material'];
     const lista=ids.filter(id=>filtro==='tudo'||ITENS[id].cat===filtro).sort((a,b)=>ordem.indexOf(ITENS[a].cat)-ordem.indexOf(ITENS[b].cat)||ITENS[b].preco-ITENS[a].preco);
     raiz.append(gradeItens(lista.map(id=>casa(id,`${ITENS[id].nome}, ${E.mochila[id]}`,escolhido?.id===id&&!escolhido.slot,()=>{escolhido={id};recado='';desenharMenu();},el('b',String(E.mochila[id])))),15));
-    if(filtro==='material'&&!escolhido)raiz.append(el('p','Materiais servem para encantar armas: escolha uma arma e toque em Encantar.','fraco'));
+    if(filtro==='material'&&!escolhido)raiz.append(el('p','Materiais servem para encantar armas. Leve-os a Ilo, o encantador da vila.','fraco'));
     if(escolhido){
       const {id,slot}=escolhido,it=ITENS[id],acoes=[];
       if(slot){
@@ -1980,16 +1998,19 @@ function desenharMenu(){
         const pode=it.cat!=='arma'||c.armas.includes(it.tipo);
         acoes.push(botao(pode?`Equipar em ${m.nome}`:`${c.nome} não usa`,()=>{equipar(m,id);escolhido=null;fanfarra();diz(`${m.nome} equipou ${it.nome}.`);},!pode,undefined,'ouro'));
       }
-      if(it.cat==='arma')acoes.push(botao(enc(id)?'Reencantar':'Encantar',()=>{encArma=id;irPara('encantar');},false,undefined,'ouro'));
       acoes.push(botao('Fechar',()=>{escolhido=null;desenharMenu();}));
       raiz.append(detalhe(id,slot?'equipado, '+resumo(it):resumo(it),slot?null:comparar(m,id),acoes));
     }else raiz.append(el('p',lista.length?'Toque em um item para ver os detalhes.':'Nada aqui ainda. Vença inimigos, abra baús ou visite o Bento.','fraco'));
   }
   if(aba==='encantar'){
     const id=encArma,it=ITENS[id];
-    if(!id||!it){irPara('mochila');return;}
+    if(!id||!it){
+      const armas=[...new Set([...Object.keys(E.mochila).filter(k=>ITENS[k].cat==='arma'),...E.equipe.map(q=>q.equip.arma).filter(Boolean)])];
+      raiz.append(el('h2','Ilo, o encantador'),el('p','Escolha a arma que receberá o encanto. Materiais vêm dos monstros.','fraco'));
+      raiz.append(gradeItens(armas.map(k=>casa(k,`${ITENS[k].nome}${enc(k)?', '+textoEnc(k):''}`,false,()=>{encArma=k;desenharMenu();},el('b',enc(k)?ROMANO[enc(k).n]:''))),15));
+    }else{
     const c0=enc(id),afe=AFIN[it.tipo];
-    raiz.append(detalhe(id,resumo(it),c0?null:el('div','Sem encantamento.','fraco'),[botao('Voltar',()=>irPara('mochila'))]));
+    raiz.append(detalhe(id,resumo(it),c0?null:el('div','Sem encantamento.','fraco'),[botao('Trocar de arma',()=>{encArma=null;desenharMenu();})]));
     raiz.append(el('p',`${ELEM[afe].nome} combina com ${resumo({cat:'arma',tipo:it.tipo}).split(',')[0]}: poder 50% maior (★). Materiais vêm dos monstros. Vale para todas as armas iguais a esta.`,'fraco'));
     for(const k of Object.keys(ELEM)){
       const d=ELEM[k],igual=c0&&c0.e===k,nv=igual?c0.n+1:1,cheio=igual&&c0.n>=3,ouro=40*nv;
@@ -2003,6 +2024,7 @@ function desenharMenu(){
       raiz.append(caixa('moldura',tit,el('div',d.desc+(k===afe?' (afinidade)':''),'fraco'),cust,bt));
     }
     if(c0)raiz.append(botao('Remover encantamento (sem devolução)',()=>{delete E.enc[id];delete iconesFeitos[id];delete iconesCv[id];diz('Encantamento removido.');},false,undefined,'perigo'));
+    }
   }
   if(aba==='equipe'){
     const naVila=E.mapa==='vila';
@@ -2503,7 +2525,7 @@ function desenharMundo(){
     const x=o.x*T-cx,y=o.y*T-cy;
     quad('rgba(0,0,0,.28)',x+3,y+14,10,2);
     if(o.id==='sino'||o.id==='sinoVila')brilho(x+8,y+8,18,'255,216,110',.45+Math.sin(tempo/20)*.15);
-    sprite(o.s,x,y-(o.s==='ancia'||o.s==='mercador'?(Math.floor(tempo/40)%2)*.5:0),1,false,false,o.aberto?1:0);
+    sprite(o.s,x,y-(o.s==='ancia'||o.s==='mercador'||o.s==='encantador'?(Math.floor(tempo/40)%2)*.5:0),1,false,false,o.aberto?1:0);
   }
   const corpos=inimigos.map(e=>({y:e.y,f:()=>desenharInimigo(e,cx,cy)}));
   for(const a of grupo)corpos.push({y:a.y+(a===H?.1:0),f:()=>desenharAliado(a,cx,cy)});
