@@ -615,7 +615,7 @@ function objetos(){
 /* ---------- estado ---------- */
 const CHAVE='vale-da-nevoa-v3';
 let E, modo='titulo', tempo=0;
-function novoEstado(){return{mapa:'vila',x:9,y:8,dir:'baixo',nv:1,xp:0,ouro:20,equipe:[],lider:0,mochila:{pocao:3},bonusHp:0,bonusAtq:0,badalo:false,corda:false,missao:false,espada:false,venceu:false,sol:false,rainha:false,baus:{},respawn:{}};}
+function novoEstado(){return{mapa:'vila',x:9,y:8,dir:'baixo',nv:1,xp:0,ouro:20,equipe:[],lider:0,mochila:{pocao:3},bonusHp:0,bonusAtq:0,badalo:false,corda:false,missao:false,espada:false,venceu:false,sol:false,rainha:false,baus:{},respawn:{},enc:{}};}
 function salvar(){if(!E.equipe.length)return;try{localStorage.setItem(CHAVE,JSON.stringify(E));}catch(e){}}
 function carregar(){try{const s=JSON.parse(localStorage.getItem(CHAVE));return s&&MAPAS[s.mapa]&&s.equipe?.length?Object.assign(novoEstado(),s):null;}catch(e){return null;}}
 
@@ -1088,8 +1088,8 @@ const ITENS={
   pocao:{nome:'Poção',cat:'uso',desc:'recupera 45 de vida',preco:10},pocaog:{nome:'Poção grande',cat:'uso',desc:'recupera 120 de vida',preco:28},elixir:{nome:'Elixir',cat:'uso',desc:'cura a equipe e zera as recargas',preco:60},pena:{nome:'Pena de fênix',cat:'uso',desc:'levanta quem caiu',preco:45},
   gelatina:{nome:'Gelatina',cat:'material',preco:3},asa:{nome:'Asa de morcego',cat:'material',preco:4},presa:{nome:'Presa de lobo',cat:'material',preco:6},pele:{nome:'Pele de sapo',cat:'material',preco:7},seda:{nome:'Seda de aranha',cat:'material',preco:9},osso:{nome:'Osso antigo',cat:'material',preco:11},ferrao:{nome:'Ferrão',cat:'material',preco:14},faixa:{nome:'Faixa antiga',cat:'material',preco:16},gelo:{nome:'Gelo eterno',cat:'material',preco:20}
 };
-const EFEITOS={fogo:'queima o alvo',gelo:'deixa o alvo lento',raio:'30% de chance do raio saltar para outro inimigo',vida:'rouba um pouco de vida',veneno:'envenena o alvo',critico:'25% de golpe crítico (dano em dobro)'};
-const COR_EF={fogo:'#ff8a2a',gelo:'#8ae8ff',raio:'#ffe84a',vida:'#ff4a5a',veneno:'#6ee05a',critico:'#c46aff'};
+const EFEITOS={fogo:'queima o alvo',gelo:'deixa o alvo lento',raio:'30% de chance do raio saltar para outro inimigo',vida:'rouba um pouco de vida',veneno:'envenena o alvo',critico:'25% de golpe crítico (dano em dobro)',agua:'encharca o alvo: ele sofre mais dano',terra:'chance de atordoar o alvo'};
+const COR_EF={fogo:'#ff8a2a',gelo:'#8ae8ff',raio:'#ffe84a',vida:'#ff4a5a',veneno:'#6ee05a',critico:'#c46aff',agua:'#4a9cff',terra:'#c9975a'};
 const ef=(nome,tipo,atq,preco,cor,efeito)=>arma(nome,tipo,atq,preco,cor,{efeito});
 Object.assign(ITENS,{
   espada6:ef('Espada Flamejante','espada',10,160,'#ff8a2a','fogo'),espada7:ef('Lâmina Sanguinária','espada',15,260,'#e8404a','vida'),espada8:ef('Fenda do Trovão','espada',17,330,'#ffe84a','raio'),
@@ -1109,7 +1109,7 @@ Object.assign(ITENS,{
   varinha1:arma('Varinha de madeira','varinha',3,60,'#c99a5b'),varinha2:ef('Varinha de rubi','varinha',7,140,'#ff5a6a','fogo'),varinha3:ef('Varinha Cintilante','varinha',12,230,'#ffe84a','raio'),varinha4:ef('Varinha Gélida','varinha',17,350,'#8ae8ff','gelo'),varinha5:ef('Varinha da Névoa','varinha',22,500,'#d8c8ff','critico'),
   espada9:ef('Espada Espectral','espada',21,480,'#d8c8ff','critico'),machado6:ef('Machado Trovejante','machado',18,440,'#ffe84a','raio'),arco8:ef('Arco Sombrio','arco',22,520,'#b48aff','vida'),cetro7:ef('Cetro Trovejante','cetro',20,460,'#ffe84a','raio'),cajado8:ef('Cajado Espectral','cajado',24,540,'#d8c8ff','critico'),maca7:ef('Maça Sanguinária','maca',22,500,'#e8404a','vida')
 });
-const COR_EFRGB={fogo:'255,138,42',gelo:'138,232,255',raio:'255,232,74',vida:'255,74,90',veneno:'110,224,90',critico:'196,106,255'};
+const COR_EFRGB={fogo:'255,138,42',gelo:'138,232,255',raio:'255,232,74',vida:'255,74,90',veneno:'110,224,90',critico:'196,106,255',agua:'74,156,255',terra:'201,151,90'};
 const TIPOINFO={
   espada:{alc:'médio',vel:'rápida',desc:'Combo de 3 golpes; o terceiro é mais forte.'},maca:{alc:'curto',vel:'lenta',desc:'Golpe pesado que empurra os inimigos.'},machado:{alc:'médio',vel:'muito lenta',desc:'Dano enorme, mas o golpe demora.'},
   arco:{alc:'longo',vel:'média',desc:'Flechas rápidas à distância.'},cajado:{alc:'longo',vel:'lenta',desc:'Bola de fogo com dano em área.'},cetro:{alc:'longo',vel:'média',desc:'Disparos de luz sagrada.'},
@@ -1124,6 +1124,26 @@ const LORE_EF={
   veneno:['Pinga algo verde que faz as plantas murcharem.','Uma gota basta para o inimigo esquecer de lutar.','Cheira a pântano e a promessa quebrada.'],
   critico:['Afiada o bastante para achar o ponto fraco sozinha.','Quem a empunha nunca erra duas vezes no mesmo lugar.','Parece saber onde cortar antes de você decidir.']
 };
+
+/* ---------- encantamentos ---------- */
+const ELEM={
+  fogo:{nome:'Fogo',rec:{ferrao:3,osso:2},desc:'queima o alvo aos poucos'},
+  agua:{nome:'Água',rec:{gelatina:4,pele:2},desc:'encharca: o alvo leva 20% a mais de dano e é jogado para trás'},
+  gelo:{nome:'Gelo',rec:{gelo:3,asa:2},desc:'deixa o alvo lento'},
+  raio:{nome:'Eletricidade',rec:{asa:4,seda:3},desc:'o raio salta para outro inimigo (mais em alvo encharcado)'},
+  veneno:{nome:'Veneno',rec:{pele:3,seda:2},desc:'envenena o alvo por mais tempo'},
+  vida:{nome:'Sangue',rec:{presa:3,gelatina:3},desc:'rouba vida do alvo a cada golpe'},
+  terra:{nome:'Terra',rec:{osso:3,presa:2},desc:'chance de atordoar o alvo'}
+};
+const AFIN={espada:'fogo',maca:'terra',machado:'vida',arco:'veneno',cajado:'gelo',cetro:'agua',lanca:'raio',adaga:'veneno',grimorio:'gelo',besta:'raio',foice:'vida',garras:'veneno',varinha:'fogo'};
+const ROMANO=['','I','II','III'];
+function enc(id){return (E.enc&&E.enc[id])||null;}
+function afinidade(id){const c=enc(id);return !!c&&AFIN[ITENS[id].tipo]===c.e;}
+function potEnc(id){const c=enc(id);return c?(1+.4*(c.n-1))*(afinidade(id)?1.5:1):0;}
+function bonusEnc(id){const c=enc(id);return c?Math.round(2*c.n*(afinidade(id)?1.5:1)):0;}
+function efPrim(id){return (enc(id)&&enc(id).e)||ITENS[id].efeito;}
+function efsDe(id){const l=[];if(ITENS[id].efeito)l.push([ITENS[id].efeito,1]);if(enc(id))l.push([enc(id).e,potEnc(id)]);return l;}
+function textoEnc(id){const c=enc(id);return c?`${ELEM[c.e].nome} ${ROMANO[c.n]}${afinidade(id)?' ★':''}`:'';}
 const LORE_BASE=['Marcas de uso. Alguém a empunhou antes de vocês e não voltou.','Simples e honesta. Já é um alívio.','Há um nome gravado no cabo, mas ninguém consegue ler.','Pertenceu a um morador da vila. Dalva finge não lembrar de quem.'];
 function lore(id){const it=ITENS[id];let h=0;for(const ch of id)h+=ch.charCodeAt(0);const l=it.efeito?LORE_EF[it.efeito]:LORE_BASE;return l[h%l.length];}
 /* o que cada chefe pode deixar: [item, quantidade, chance em %] */
@@ -1147,7 +1167,7 @@ function novoMembro(nome,classe,cor,cabelo){
 function atributos(m){
   const c=CLASSES[m.classe],n=E.nv-1;
   const r={hp:c.hp+c.sobe[0]*n+E.bonusHp,atq:c.atq+c.sobe[1]*n+E.bonusAtq,def:c.def+c.sobe[2]*n,vel:0,rec:0,regen:0};
-  for(const id of Object.values(m.equip))if(id)for(const k of ['hp','atq','def','vel','rec','regen'])r[k]+=ITENS[id][k]||0;
+  for(const id of Object.values(m.equip))if(id){for(const k of ['hp','atq','def','vel','rec','regen'])r[k]+=ITENS[id][k]||0;if(ITENS[id].cat==='arma')r.atq+=bonusEnc(id);}
   r.hp=Math.round(r.hp);r.atq=Math.round(r.atq);r.def=Math.round(r.def);return r;
 }
 const membro=a=>E.equipe[a.m];
@@ -1341,7 +1361,7 @@ function alvoInteracao(){
 /* atira na direção (ux,uy) a partir de um personagem */
 function disparar(a,ux,uy,mult=1){
   const m=membro(a),tipo=tipoArma(m),n=Math.hypot(ux,uy)||1,v=tipo==='arco'?3.6:tipo==='besta'?4.4:tipo==='varinha'?3.4:tipo==='grimorio'?3.2:2.8;
-  tiros.push({x:a.x+8+ux/n*8,y:a.y+9+uy/n*8,vx:ux/n*v,vy:uy/n*v,meu:true,vida:62,tipo,area:tipo==='cajado'?22:tipo==='grimorio'?14:0,quem:a.m,furo:tipo==='besta'?2:1,ef:ITENS[m.equip.arma].efeito,
+  tiros.push({x:a.x+8+ux/n*8,y:a.y+9+uy/n*8,vx:ux/n*v,vy:uy/n*v,meu:true,vida:62,tipo,area:tipo==='cajado'?22:tipo==='grimorio'?14:0,quem:a.m,furo:tipo==='besta'?2:1,ef:efPrim(m.equip.arma),
     dano:Math.round(atributos(m).atq*(tipo==='arco'?.8:tipo==='besta'?1.5:tipo==='varinha'?.42:tipo==='cajado'?.9:tipo==='grimorio'?.75:.65)*mult)});
 }
 function iniciarGolpe(a){
@@ -1372,7 +1392,7 @@ function aplicarGolpe(a){
     const alc=tipo==='machado'?21:tipo==='maca'?18:tipo==='lanca'?30:tipo==='foice'?22:tipo==='garras'?11:tipo==='adaga'?13:m.equip.arma==='espada1'?15:19,forte=pesada||a.combo===3;
     const raio=tipo==='lanca'?10:tipo==='foice'?alc*.95:alc*.75+(forte?3:0),pontos=tipo==='lanca'?[14,27]:[alc*.7];
     const mult=(tipo==='machado'?2.2:tipo==='maca'?1.6:tipo==='lanca'?1.5:tipo==='foice'?1.9:tipo==='garras'?(forte?.95:.5):tipo==='adaga'?(forte?1.15:.6):forte?1.6:1)*(a===H?1:.75);
-    const efA=ITENS[m.equip.arma].efeito;if(efA&&tempo%2===0)faiscas(a.x+8+dx*alc,a.y+9+dy*alc,COR_EF[efA],1);
+    const efA=efPrim(m.equip.arma);if(efA&&tempo%2===0)faiscas(a.x+8+dx*alc,a.y+9+dy*alc,COR_EF[efA],1);
     for(const d of pontos){
       const cx=a.x+8+dx*d,cy=a.y+9+dy*d;
       for(const e of [...inimigos]){
@@ -1435,29 +1455,36 @@ function pocao(){
 }
 function ferirInimigo(e,dano,dx,dy,forte,m=null){
   if(!e.ativo||e.hp<=0||e.oculto)return;
-  const ef=m?ITENS[m.equip.arma].efeito:null;let crit=false;
-  if(ef==='critico'&&Math.random()<.25){dano=Math.round(dano*2);crit=true;forte=true;}
+  const efs=m?efsDe(m.equip.arma):[];let crit=false;
+  if(e.molhado>0)dano=Math.round(dano*1.2);
+  if(efs.some(q=>q[0]==='critico')&&Math.random()<.25){dano=Math.round(dano*2);crit=true;forte=true;}
   e.hp-=dano;e.flash=8;
   const k=e.chefe?.3:forte?3.5:1.8;e.kx=dx*k;e.ky=dy*k;
   if(!e.chefe&&(forte||Math.random()<.5)){e.estado='ferido';e.t=forte?22:10;}
   texto(e.x+8+sorte(-4,4),e.y-2,String(dano),forte?'#f2c14e':'#f4f1e4');faiscas(e.x+8,e.y+8,'#f4f1e4',forte?8:4);bip(170,.05);
   if(forte)tremor=5;
   if(crit)texto(e.x+8,e.y-12,'Crítico!','#ff9af0');
-  if(ef)efeitoArma(m,e,dano,ef);
+  for(const [x,pt] of efs)efeitoArma(m,e,dano,x,pt);
   if(e.hp<=0)derrotar(e);
 }
-function efeitoArma(m,e,dano,ef){
-  if(ef==='fogo'||ef==='veneno'){if(e.hp<=0)return;e.queima=ef==='fogo'?180:300;e.qdano=Math.max(1,Math.round(dano*(ef==='fogo'?.3:.2)));e.qcor=COR_EF[ef];}
-  if(ef==='gelo'&&e.hp>0){e.lento=150;faiscas(e.x+8,e.y+8,COR_EF.gelo,5);}
-  if(ef==='vida'){const a=grupo[E.equipe.indexOf(m)];if(a&&vivo(a))curar(a,Math.max(1,Math.round(dano*.12)));}
-  if(ef==='raio'&&Math.random()<.3){
+function efeitoArma(m,e,dano,ef,pt=1){
+  if(ef==='fogo'||ef==='veneno'){if(e.hp<=0)return;e.queima=ef==='fogo'?180:300;e.qdano=Math.max(1,Math.round(dano*(ef==='fogo'?.3:.2)*pt));e.qcor=COR_EF[ef];}
+  if(ef==='agua'&&e.hp>0){e.molhado=240;faiscas(e.x+8,e.y+8,COR_EF.agua,6);if(!e.chefe){e.kx*=1.6;e.ky*=1.6;}}
+  if(ef==='terra'&&e.hp>0&&Math.random()<Math.min(.6,.15*pt)){
+    if(e.chefe)e.lento=Math.round(70*pt);else{e.estado='ferido';e.t=Math.round(45*pt);}
+    faiscas(e.x+8,e.y+10,COR_EF.terra,8);texto(e.x+8,e.y-12,'Atordoado','#e0b074');bip(120,.08,'square');
+  }
+  if(ef==='gelo'&&e.hp>0){e.lento=Math.round(150*Math.min(pt,2));faiscas(e.x+8,e.y+8,COR_EF.gelo,5);}
+  if(ef==='vida'){const a=grupo[E.equipe.indexOf(m)];if(a&&vivo(a))curar(a,Math.max(1,Math.round(dano*.12*pt)));}
+  if(ef==='raio'&&Math.random()<Math.min(.85,.3*pt*(e.molhado>0?1.6:1))){
     const o=inimigos.filter(x=>x!==e&&x.ativo&&x.hp>0&&Math.hypot(x.x-e.x,x.y-e.y)<56).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];
     if(o){faiscas(e.x+8,e.y+8,COR_EF.raio,8);faiscas(o.x+8,o.y+8,COR_EF.raio,8);bip(900,.08,'sawtooth');ferirInimigo(o,Math.max(1,Math.round(dano*.6)),0,0,false);}
   }
 }
 function condicoes(){
-  for(const a of grupo){const e0=ITENS[membro(a).equip.arma].efeito;if(e0&&vivo(a)&&tempo%18===0){const [dx,dy]=DIRS[a.dir];faiscas(a.x+8+dx*9,a.y+6+dy*5,COR_EF[e0],1);}}
+  for(const a of grupo){const e0=efPrim(membro(a).equip.arma);if(e0&&vivo(a)&&tempo%18===0){const [dx,dy]=DIRS[a.dir];faiscas(a.x+8+dx*9,a.y+6+dy*5,COR_EF[e0],1);}}
   for(const e of [...inimigos]){
+    if(e.molhado>0){e.molhado--;if(tempo%22===0)faiscas(e.x+8,e.y+4,COR_EF.agua,1);}
     if(e.lento>0){e.lento--;if(tempo%25===0)faiscas(e.x+8,e.y+10,COR_EF.gelo,1);}
     if(e.queima>0&&e.hp>0){
       e.queima--;
@@ -1826,7 +1853,7 @@ function desenhoIcone0(id){
     else if(id==='trocar'){p(ouro,[[4,11],[11,4],[11,8],[26,8],[26,14],[11,14],[11,18]]);p('#74e08a',[[28,21],[21,14],[21,18],[6,18],[6,24],[21,24],[21,28]]);}
     else e('#aab4d4',16,16,6,6);
     if(it?.cat==='arma'&&it.preco>=300){r('#ffffff',3,5,1,5);r('#ffffff',1,7,5,1);}
-    if(it?.efeito){e('#0b0710',26,26,5.5,5.5);e(COR_EF[it.efeito],26,26,4.2,4.2);r('#ffffff',24,24,2,2);}
+    if(it?.cat==='arma'&&efPrim(id)){e('#0b0710',26,26,5.5,5.5);e(COR_EF[efPrim(id)],26,26,4.2,4.2);r('#ffffff',24,24,2,2);}
   });
 }
 
@@ -1908,7 +1935,7 @@ function comparar(m,id){
 function detalhe(id,texto,extra,acoes){
   const it=ITENS[id],[nomeR,cor]=raridade(id),d=el('div',undefined,'detalhe moldura');d.style.setProperty('--raro',cor);
   const info=caixa('',el('strong',it.nome),el('div',`${nomeR} · ${texto}`,'fraco'));
-  if(it.cat==='arma'){const ti=TIPOINFO[it.tipo];info.append(el('div',`Alcance: ${ti.alc} · Velocidade: ${ti.vel}`,'fraco'),el('div',ti.desc,'fraco'),el('div','“'+lore(id)+'”','lore'));}
+  if(it.cat==='arma'){const ti=TIPOINFO[it.tipo];info.append(el('div',`Alcance: ${ti.alc} · Velocidade: ${ti.vel}`,'fraco'),el('div',ti.desc,'fraco'));if(enc(id)){const q=el('div','✦ Encantamento: '+textoEnc(id)+` (ataque +${bonusEnc(id)})`);q.style.color=COR_EF[enc(id).e];info.append(q);}info.append(el('div','“'+lore(id)+'”','lore'));}
   if(extra)info.append(extra);
   d.append(icone(id,''),info,linha(...acoes));return d;
 }
@@ -1943,6 +1970,7 @@ function desenharMenu(){
     const ordem=['uso','arma','armadura','acessorio','material'];
     const lista=ids.filter(id=>filtro==='tudo'||ITENS[id].cat===filtro).sort((a,b)=>ordem.indexOf(ITENS[a].cat)-ordem.indexOf(ITENS[b].cat)||ITENS[b].preco-ITENS[a].preco);
     raiz.append(gradeItens(lista.map(id=>casa(id,`${ITENS[id].nome}, ${E.mochila[id]}`,escolhido?.id===id&&!escolhido.slot,()=>{escolhido={id};recado='';desenharMenu();},el('b',String(E.mochila[id])))),15));
+    if(filtro==='material'&&!escolhido)raiz.append(el('p','Materiais servem para encantar armas: escolha uma arma e toque em Encantar.','fraco'));
     if(escolhido){
       const {id,slot}=escolhido,it=ITENS[id],acoes=[];
       if(slot){
@@ -1952,9 +1980,29 @@ function desenharMenu(){
         const pode=it.cat!=='arma'||c.armas.includes(it.tipo);
         acoes.push(botao(pode?`Equipar em ${m.nome}`:`${c.nome} não usa`,()=>{equipar(m,id);escolhido=null;fanfarra();diz(`${m.nome} equipou ${it.nome}.`);},!pode,undefined,'ouro'));
       }
+      if(it.cat==='arma')acoes.push(botao(enc(id)?'Reencantar':'Encantar',()=>{encArma=id;irPara('encantar');},false,undefined,'ouro'));
       acoes.push(botao('Fechar',()=>{escolhido=null;desenharMenu();}));
       raiz.append(detalhe(id,slot?'equipado, '+resumo(it):resumo(it),slot?null:comparar(m,id),acoes));
     }else raiz.append(el('p',lista.length?'Toque em um item para ver os detalhes.':'Nada aqui ainda. Vença inimigos, abra baús ou visite o Bento.','fraco'));
+  }
+  if(aba==='encantar'){
+    const id=encArma,it=ITENS[id];
+    if(!id||!it){irPara('mochila');return;}
+    const c0=enc(id),afe=AFIN[it.tipo];
+    raiz.append(detalhe(id,resumo(it),c0?null:el('div','Sem encantamento.','fraco'),[botao('Voltar',()=>irPara('mochila'))]));
+    raiz.append(el('p',`${ELEM[afe].nome} combina com ${resumo({cat:'arma',tipo:it.tipo}).split(',')[0]}: poder 50% maior (★). Materiais vêm dos monstros. Vale para todas as armas iguais a esta.`,'fraco'));
+    for(const k of Object.keys(ELEM)){
+      const d=ELEM[k],igual=c0&&c0.e===k,nv=igual?c0.n+1:1,cheio=igual&&c0.n>=3,ouro=40*nv;
+      const falta=Object.entries(d.rec).some(([mt,q])=>(E.mochila[mt]||0)<q*nv)||E.ouro<ouro;
+      const tit=el('strong',`${d.nome}${k===afe?' ★':''}${igual?' · nível '+ROMANO[c0.n]:''}`);tit.style.color=COR_EF[k];
+      const cust=linha(...Object.entries(d.rec).map(([mt,q])=>chip(`${E.mochila[mt]||0}/${q*nv}`,mt)),chip(`${E.ouro}/${ouro}`,'moeda'));
+      const bt=botao(cheio?'Nível máximo':igual?`Aprimorar para ${ROMANO[nv]}`:c0?`Trocar por ${d.nome}`:`Encantar com ${d.nome}`,()=>{
+        for(const [mt,q] of Object.entries(d.rec)){E.mochila[mt]-=q*nv;if(!E.mochila[mt])delete E.mochila[mt];}
+        E.ouro-=ouro;E.enc[id]={e:k,n:nv};delete iconesFeitos[id];delete iconesCv[id];fanfarra();diz(`${it.nome} recebeu ${ELEM[k].nome} ${ROMANO[nv]}.`);
+      },cheio||falta,undefined,'ouro');
+      raiz.append(caixa('moldura',tit,el('div',d.desc+(k===afe?' (afinidade)':''),'fraco'),cust,bt));
+    }
+    if(c0)raiz.append(botao('Remover encantamento (sem devolução)',()=>{delete E.enc[id];delete iconesFeitos[id];delete iconesCv[id];diz('Encantamento removido.');},false,undefined,'perigo'));
   }
   if(aba==='equipe'){
     const naVila=E.mapa==='vila';
@@ -1989,6 +2037,7 @@ function desenharMenu(){
   window.scrollTo(0,rolagem);
   if(foco)raiz.querySelector(`[data-k="${foco}"]`)?.focus({preventScroll:true});
 }
+let encArma=null;
 function resumo(it){
   if(it.cat==='uso')return it.desc;
   if(it.cat==='material')return `material, vale ${it.preco} de ouro`;
@@ -2310,7 +2359,7 @@ function desenharArma(a,x,y){
       g.fillStyle=K;g.fillRect(8,-7,3,14);g.fillStyle=it.cor;g.fillRect(8.8,-6.2,1.4,12.4);
       g.strokeStyle='#e8e4d8';g.lineWidth=.5;g.beginPath();g.moveTo(9.5,-6.2);g.lineTo(a.tiro>20?9.5:4.5,0);g.lineTo(9.5,6.2);g.stroke();
       if(a.tiro<=20){g.fillStyle='#e8eef8';g.fillRect(4.5,-.4,8,.8);}
-      if(it.efeito){g.fillStyle=COR_EF[it.efeito];g.fillRect(5,-.6,1.5,1.2);}
+      if(efPrim(id)){g.fillStyle=COR_EF[efPrim(id)];g.fillRect(5,-.6,1.5,1.2);}
     }
   }else if(tipo==='varinha'){
     const lado=a.dir==='esq'?-7:7,sobe=a.tiro>6?-2:0;
@@ -2363,9 +2412,9 @@ function desenharArma(a,x,y){
       for(const o of [-3.2,0,3.2]){pol([[5,o-1.4],[11,o-1.1],[17.5,o+.3],[11,o+.9],[5,o+1.4]],it.cor);g.fillStyle='#fff';g.fillRect(7,o-.9,8,.6);}
     }else{
       const lado=a.combo===2?-1:1,abre=a.combo===3?2.2:1.4,ang=a0+lado*(-abre+Math.min(1,p*1.6)*abre*2),c=id==='espada1'?15:tipo==='adaga'?11:19;
-      if(p<.75){const de=a0-lado*abre;g.fillStyle=it.efeito?COR_EF[it.efeito]:it.cor;g.globalAlpha=.4;g.beginPath();g.arc(0,0,c,de,ang,lado<0);g.arc(0,0,c*.55,ang,de,lado>0);g.fill();g.globalAlpha=1;}
+      if(p<.75){const de=a0-lado*abre;g.fillStyle=efPrim(id)?COR_EF[efPrim(id)]:it.cor;g.globalAlpha=.4;g.beginPath();g.arc(0,0,c,de,ang,lado<0);g.arc(0,0,c*.55,ang,de,lado>0);g.fill();g.globalAlpha=1;}
       g.rotate(ang);
-      const larg=tipo==='adaga'?1.3:id==='espada1'?1.7:2.1,luz=it.efeito?COR_EF[it.efeito]:null;
+      const larg=tipo==='adaga'?1.3:id==='espada1'?1.7:2.1,luz=efPrim(id)?COR_EF[efPrim(id)]:null;
       if(luz){g.save();g.shadowColor=luz;g.shadowBlur=6;g.fillStyle=luz;g.globalAlpha=.55;g.fillRect(8,-larg,c-8,larg*2);g.restore();}
       /* lâmina: contorno, corpo em degradê, fio claro, friso central e ponta */
       g.fillStyle=K;g.beginPath();g.moveTo(8,-larg-1);g.lineTo(c-2,-larg-1);g.lineTo(c+3,0);g.lineTo(c-2,larg+1);g.lineTo(8,larg+1);g.fill();
